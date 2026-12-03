@@ -2,7 +2,7 @@
 ARG BASE_IMAGE=ubuntu:24.04
 
 # Containerbase is used for tool installation and user/directory setup
-FROM ghcr.io/containerbase/base:14.21.1@sha256:150b9ce5d54835ff80f01f6b0e451de5157ab6fda57c29cfd5c40e1ebd5f58d4 AS containerbase
+FROM ghcr.io/containerbase/base:14.68.3@sha256:17fce5cf4bfeacbaaa4476409b407899679663b929c7d1c9cf6bbda8b72a8138 AS containerbase
 
 
 FROM ${BASE_IMAGE} as base
@@ -26,7 +26,7 @@ RUN install-containerbase && \
     prepare-tool all
 
 # renovate: datasource=github-tags packageName=git/git
-ARG GIT_VERSION=v2.56.0
+ARG GIT_VERSION=v2.56.1
 RUN install-tool git
 
 # install git lfs
@@ -35,31 +35,31 @@ RUN install-tool git
 #RUN install-tool git-lfs
 
 # renovate: datasource=github-releases packageName=containerbase/node-prebuild versioning=node
-ARG NODE_VERSION=24.22.1
+ARG NODE_VERSION=24.22.3
 RUN install-tool node
 # instruction #8: install-tool node
+# ┌────────────┬────────────┬─────────────────────────────────────────────────────────────────────┐
+# │ Severity   │ Count      │ CVEs                                                                │
+# ├────────────┼────────────┼─────────────────────────────────────────────────────────────────────┤
+# │ Critical   │ 1          │ CVE-2026-109383                                                     │
+# ├────────────┼────────────┼─────────────────────────────────────────────────────────────────────┤
+# │ High       │ 7          │ CVE-2026-19534, CVE-2026-87018, CVE-2026-102278, CVE-2026-102276    │
+# │            │            │ CVE-2026-109932, CVE-2026-109924, CVE-2026-109869                   │
+# └────────────┴────────────┴─────────────────────────────────────────────────────────────────────┘
+
+# renovate: datasource=npm versioning=npm
+ARG NPM_VERSION=11.21.2
+RUN install-tool npm
+# instruction #9: install-tool npm
 # ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                                  │
 # ├────────────┼────────────┼───────────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 1          │ CVE-2026-109383                                                       │
-# ├────────────┼────────────┼───────────────────────────────────────────────────────────────────────┤
-# │ High       │ 14         │ CVE-2026-109869, CVE-2026-109924, CVE-2026-19534, CVE-2026-126051     │
-# │            │            │ CVE-2026-87018, CVE-2026-123865, CVE-2026-123872, CVE-2026-123863     │
-# │            │            │ CVE-2026-123874, CVE-2026-102278, CVE-2026-102276, CVE-2026-123866    │
-# │            │            │ CVE-2026-123864, CVE-2026-109932                                      │
+# │ High       │ 17         │ CVE-2026-140238, CVE-2026-140239, CVE-2026-140250, CVE-2026-140236    │
+# │            │            │ CVE-2026-140249, CVE-2026-140248, CVE-2026-140247, CVE-2026-140246    │
+# │            │            │ CVE-2026-140245, CVE-2026-140244, CVE-2026-140243, CVE-2026-140235    │
+# │            │            │ CVE-2026-140234, CVE-2026-140233, CVE-2026-140232, CVE-2026-140242    │
+# │            │            │ CVE-2026-140252                                                       │
 # └────────────┴────────────┴───────────────────────────────────────────────────────────────────────┘
-
-# renovate: datasource=npm versioning=npm
-ARG NPM_VERSION=11.21.1
-RUN install-tool npm
-# instruction #9: install-tool npm
-# ┌────────────┬────────────┬──────────────────────────────────────────────────────────────────────┐
-# │ Severity   │ Count      │ CVEs                                                                 │
-# ├────────────┼────────────┼──────────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 1          │ CVE-2026-109383                                                      │
-# ├────────────┼────────────┼──────────────────────────────────────────────────────────────────────┤
-# │ High       │ 4          │ CVE-2026-109869, CVE-2026-109932, CVE-2026-109924, CVE-2026-87018    │
-# └────────────┴────────────┴──────────────────────────────────────────────────────────────────────┘
 
 # renovate: datasource=npm packageName=@yarnpkg/cli-dist
 ARG YARN_VERSION=1.22.22
@@ -102,11 +102,17 @@ RUN install-npm bower
 # 	chown -R ${USER_NAME}:${GROUP_NAME} ${USER_HOME}/.bowerrc
 
 # renovate: datasource=java-version packageName=java-jre
-ARG JAVA_VERSION=8.0.504+1
+ARG JAVA_VERSION=8.0.512+9
 RUN install-tool java
+# instruction #12: install-tool java
+# ┌────────────┬────────────┬────────────────────────────────────────────────────┐
+# │ Severity   │ Count      │ CVEs                                               │
+# ├────────────┼────────────┼────────────────────────────────────────────────────┤
+# │ High       │ 2          │ CVE-2026-114939, CVE-2026-114940                   │
+# └────────────┴────────────┴────────────────────────────────────────────────────┘
 
 # renovate: datasource=java-version packageName=java-jre
-ARG JAVA_VERSION=11.0.32+9
+ARG JAVA_VERSION=11.0.33+10
 RUN install-tool java
 
 # renovate: datasource=java-version packageName=java-jre
@@ -129,14 +135,15 @@ RUN ln -sf /opt/containerbase/tools/java/$JAVA_VERSION/bin/java $MEND_JAVA && \
 # renovate: ignore
 RUN install-tool android-sdk-cmdline-tools 20
 # instruction #18: install-tool android-sdk-cmdline-tools 20
-# ┌────────────┬────────────┬──────────────────────────────────────────────────────────────────┐
-# │ Severity   │ Count      │ CVEs                                                             │
-# ├────────────┼────────────┼──────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 2          │ CVE-2026-8763, CVE-2025-14813                                    │
-# ├────────────┼────────────┼──────────────────────────────────────────────────────────────────┤
-# │ High       │ 8          │ CVE-2026-102554, CVE-2026-13506, CVE-2022-3171, CVE-2024-7254    │
-# │            │            │ CVE-2026-77422, CVE-2026-56741, CVE-2026-56740, CVE-2026-5598    │
-# └────────────┴────────────┴──────────────────────────────────────────────────────────────────┘
+# ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────┐
+# │ Severity   │ Count      │ CVEs                                                              │
+# ├────────────┼────────────┼───────────────────────────────────────────────────────────────────┤
+# │ Critical   │ 2          │ CVE-2026-8763, CVE-2025-14813                                     │
+# ├────────────┼────────────┼───────────────────────────────────────────────────────────────────┤
+# │ High       │ 9          │ CVE-2026-102554, CVE-2026-13506, CVE-2022-3171, CVE-2024-7254     │
+# │            │            │ CVE-2026-77422, CVE-2026-77423, CVE-2026-56741, CVE-2026-56740    │
+# │            │            │ CVE-2026-5598                                                     │
+# └────────────┴────────────┴───────────────────────────────────────────────────────────────────┘
 
 # Do not install as root
 USER ${USER_ID}
@@ -149,36 +156,23 @@ RUN yes | sdkmanager --licenses && \
 USER 0
 
 # renovate: datasource=gradle-version packageName=gradle versioning=gradle
-# ARG GRADLE_VERSION=6.9.4
-# RUN install-tool gradle
-
-# renovate: datasource=gradle-version packageName=gradle versioning=gradle
-ARG GRADLE_VERSION=7.6.6
+ARG GRADLE_VERSION=9.9.1
 RUN install-tool gradle
 # instruction #20: install-tool gradle
-# ┌────────────┬────────────┬────────────────────────────────────────────────────────────────────┐
-# │ Severity   │ Count      │ CVEs                                                               │
-# ├────────────┼────────────┼────────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 2          │ CVE-2025-14813, CVE-2026-8763                                      │
-# ├────────────┼────────────┼────────────────────────────────────────────────────────────────────┤
-# │ High       │ 13         │ CVE-2025-67030, CVE-2026-54512, CVE-2026-75140, CVE-2026-54513     │
-# │            │            │ CVE-2026-68497, CVE-2026-102554, CVE-2026-91777, CVE-2026-91776    │
-# │            │            │ CVE-2026-89425, CVE-2026-68494, CVE-2026-3505, CVE-2026-5598       │
-# │            │            │ CVE-2026-13506                                                     │
-# └────────────┴────────────┴────────────────────────────────────────────────────────────────────┘
-
-# renovate: datasource=gradle-version packageName=gradle versioning=gradle
-ARG GRADLE_VERSION=9.8.2
-RUN install-tool gradle
+# ┌────────────┬────────────┬────────────────────────────────────────────────────┐
+# │ Severity   │ Count      │ CVEs                                               │
+# ├────────────┼────────────┼────────────────────────────────────────────────────┤
+# │ High       │ 1          │ CVE-2026-102554                                    │
+# └────────────┴────────────┴────────────────────────────────────────────────────┘
 
 ### !!! PAY ATTENTION! The version that should be the default, must be installed last !!! ###
 # gradle_default
 # renovate: datasource=gradle-version packageName=gradle versioning=gradle
-ARG GRADLE_VERSION=8.14.6
+ARG GRADLE_VERSION=8.14.7
 RUN install-tool gradle
 
 # renovate: datasource=github-releases packageName=containerbase/golang-prebuild
-#ARG GOLANG_VERSION=1.27.3
+#ARG GOLANG_VERSION=1.27.4
 #RUN install-tool golang
 # A temporary workaround, until it is fixed by renovate
 #ENV GOSUMDB="sum.golang.org"
@@ -200,7 +194,7 @@ RUN install-tool gradle
 # renovate: datasource=maven packageName=org.apache.maven:maven
 ARG MAVEN_VERSION=3.9.16
 RUN install-tool maven
-# instruction #23: install-tool maven
+# instruction #22: install-tool maven
 # ┌────────────┬────────────┬────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                               │
 # ├────────────┼────────────┼────────────────────────────────────────────────────┤
@@ -212,13 +206,13 @@ RUN install-tool maven
 # RUN install-tool scala
 
 # renovate: datasource=github-releases packageName=sbt/sbt
-# ARG SBT_VERSION=1.13.0
+# ARG SBT_VERSION=1.13.1
 # RUN install-tool sbt
 
 # renovate: datasource=github-releases packageName=containerbase/python-prebuild
 ARG PYTHON_VERSION=3.6.15
 RUN install-tool python
-# instruction #24: install-tool python
+# instruction #23: install-tool python
 # ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                                  │
 # ├────────────┼────────────┼───────────────────────────────────────────────────────────────────────┤
@@ -264,7 +258,7 @@ ARG PYTHON_VERSION=3.10.22
 RUN install-tool python
 
 # renovate: datasource=pypi ; Must be installed after python and before python version 3.7.17
-# ARG CHECKOV_VERSION=3.3.30
+# ARG CHECKOV_VERSION=3.4.5
 # RUN install-tool checkov
 # Prevent scanned repos from injecting their own .checkov.yaml config (CVE: config injection via external-checks-dir/git)
 # RUN mkdir -p /etc/checkov \
@@ -276,7 +270,7 @@ RUN install-tool python
 # #RUN install-tool php
 
 # renovate: datasource=github-releases packageName=containerbase/composer-prebuild
-# #ARG COMPOSER_VERSION=2.10.3
+# #ARG COMPOSER_VERSION=2.11.2
 # #RUN install-tool composer
 
 # These are needed to get earlier dotnet versions to install in Ubuntu 24.04
@@ -302,21 +296,21 @@ RUN install-tool python
 #RUN install-tool dotnet
 
 # renovate: datasource=dotnet packageName=dotnet-sdk
-ARG DOTNET_VERSION=8.0.425
+ARG DOTNET_VERSION=8.0.428
 RUN install-tool dotnet
-# instruction #32: install-tool dotnet
+# instruction #31: install-tool dotnet
 # ┌────────────┬────────────┬────────────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                                   │
 # ├────────────┼────────────┼────────────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 4          │ CVE-2026-88092, CVE-2026-70188, CVE-2026-47304, CVE-2024-0057          │
+# │ Critical   │ 4          │ CVE-2026-47304, CVE-2026-70188, CVE-2026-88092, CVE-2024-0057          │
 # ├────────────┼────────────┼────────────────────────────────────────────────────────────────────────┤
-# │ High       │ 28         │ CVE-2026-96959, CVE-2026-50525, CVE-2026-96960, CVE-2026-96222         │
-# │            │            │ CVE-2026-50527, CVE-2026-50648, CVE-2026-96958, CVE-2026-47302         │
-# │            │            │ CVE-2026-114147, CVE-2026-84008, CVE-2025-26646, CVE-2026-70159        │
-# │            │            │ CVE-2026-114149, CVE-2026-96231, CVE-2026-69651, CVE-2026-96233        │
-# │            │            │ CVE-2026-58280, CVE-2026-96225, GHSA-p3jp-9v83-76w9, CVE-2026-70175    │
-# │            │            │ CVE-2026-70186, CVE-2026-70181, CVE-2026-70183, CVE-2026-114146        │
-# │            │            │ CVE-2026-96236, CVE-2024-38081, CVE-2024-38095, CVE-2024-30105         │
+# │ High       │ 28         │ CVE-2026-84008, CVE-2025-26646, CVE-2026-50648, CVE-2026-96958         │
+# │            │            │ CVE-2026-47302, CVE-2026-96959, CVE-2026-50525, CVE-2026-96960         │
+# │            │            │ CVE-2026-96222, CVE-2026-50527, CVE-2026-96233, CVE-2026-58280         │
+# │            │            │ CVE-2026-96225, GHSA-p3jp-9v83-76w9, CVE-2026-70175, CVE-2026-70186    │
+# │            │            │ CVE-2026-114149, CVE-2026-70181, CVE-2026-114147, CVE-2026-70183       │
+# │            │            │ CVE-2026-114146, CVE-2026-96236, CVE-2026-70159, CVE-2026-96231        │
+# │            │            │ CVE-2026-69651, CVE-2024-38081, CVE-2024-38095, CVE-2024-30105         │
 # └────────────┴────────────┴────────────────────────────────────────────────────────────────────────┘
 
 # renovate: datasource=dotnet packageName=dotnet-sdk
@@ -333,7 +327,7 @@ RUN install-tool dotnet
 RUN echo '{ "sdk": { "version": "${DOTNET_VERSION}" } }' > ${USER_HOME}/global.json
 
 # renovate: datasource=docker versioning=docker
-#ARG RUST_VERSION=1.99.1
+#ARG RUST_VERSION=1.100.0
 #RUN install-tool rust
 
 # pipenv is installed as root, like the other pip tools (checkov, uv, poetry). Since virtualenv 21.15.12
@@ -341,37 +335,27 @@ RUN echo '{ "sdk": { "version": "${DOTNET_VERSION}" } }' > ${USER_HOME}/global.j
 # containerbase still gives the scanner user ownership of the tool dirs, so runtime installs keep working. SCA-9073
 
 # renovate: datasource=pypi
-ARG PIPENV_VERSION=2026.10.3
+ARG PIPENV_VERSION=2026.10.4
 RUN install-tool pipenv
-# instruction #36: install-tool pipenv
-# ┌────────────┬────────────┬────────────────────────────────────────────────────┐
-# │ Severity   │ Count      │ CVEs                                               │
-# ├────────────┼────────────┼────────────────────────────────────────────────────┤
-# │ High       │ 2          │ CVE-2026-97687, CVE-2026-97689                     │
-# └────────────┴────────────┴────────────────────────────────────────────────────┘
 
 
 
 # renovate: datasource=pypi
-#ARG UV_VERSION=0.13.6
+#ARG UV_VERSION=0.13.8
 #RUN install-tool uv
 
 # renovate: datasource=pypi
 ARG POETRY_VERSION=2.5.1
 RUN install-tool poetry
-# instruction #37: install-tool poetry
+# instruction #36: install-tool poetry
 # ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                                      │
 # ├────────────┼────────────┼───────────────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 1          │ GHSA-6q48-6c7w-9gw2                                                       │
-# ├────────────┼────────────┼───────────────────────────────────────────────────────────────────────────┤
-# │ High       │ 25         │ GHSA-6v7p-g79w-8964, CVE-2026-97689, CVE-2025-66471, CVE-2026-112940      │
-# │            │            │ CVE-2025-66418, CVE-2026-97687, CVE-2026-114613, CVE-2026-21441           │
-# │            │            │ GHSA-8mcx-5rqc-vhmf, CVE-2026-113732, CVE-2026-113776, CVE-2026-113720    │
-# │            │            │ CVE-2026-113718, CVE-2026-113717, CVE-2026-102925, CVE-2026-113715        │
-# │            │            │ CVE-2026-113726, CVE-2026-102937, CVE-2026-42305, CVE-2026-102930         │
-# │            │            │ CVE-2026-113714, CVE-2026-113725, CVE-2025-47273, CVE-2026-113723         │
-# │            │            │ CVE-2026-113722                                                           │
+# │ High       │ 17         │ CVE-2026-112940, CVE-2026-113776, CVE-2026-113720, CVE-2026-102937        │
+# │            │            │ CVE-2026-113718, CVE-2026-113717, GHSA-8mcx-5rqc-vhmf, CVE-2026-113715    │
+# │            │            │ CVE-2026-113726, CVE-2026-102930, CVE-2026-113714, CVE-2026-113725        │
+# │            │            │ CVE-2026-42305, CVE-2026-113723, CVE-2026-113722, CVE-2026-102925         │
+# │            │            │ CVE-2026-113732                                                           │
 # └────────────┴────────────┴───────────────────────────────────────────────────────────────────────────┘
 
 ### !!! PAY ATTENTION! The version that should be the default, must be installed last !!! ###
@@ -390,7 +374,7 @@ RUN install-tool poetry
 #ENV PATH="${GEM_HOME}/bin:${PATH}"
 
 # renovate: datasource=rubygems versioning=ruby
-#ARG BUNDLER_VERSION=4.0.23
+#ARG BUNDLER_VERSION=4.0.24
 #RUN install-tool bundler
 
 # renovate: datasource=pypi
@@ -420,14 +404,8 @@ RUN install-tool poetry
 # USER 0
 
 # renovate: datasource=github-releases packageName=helm/helm
-# #ARG HELM_VERSION=4.3.1
+# #ARG HELM_VERSION=4.3.2
 # #RUN install-tool helm
-
-## No renovate datasource exists yet
-ARG HASKELL_GHC_VERSION=8.6.5
-
-## No renovate datasource exists yet
-ARG CABAL_VERSION=3.2
 
 # Fix for npm engine-strict
 ENV npm_config_engine_strict=false
@@ -444,29 +422,39 @@ RUN apt-get update && \
 	apt-get clean && \
 	rm -rf /var/lib/apt/lists/* && \
 	rm -rf /tmp/*
-# instruction #39: apt-get update && apt-get -y install wget curl git unzip gnupg locales && locale
-# ┌────────────┬────────────┬────────────────────────────────────────────────────────────────────┐
-# │ Severity   │ Count      │ CVEs                                                               │
-# ├────────────┼────────────┼────────────────────────────────────────────────────────────────────┤
-# │ Critical   │ 3          │ CVE-2026-99310, CVE-2026-99306, CVE-2026-99287                     │
-# ├────────────┼────────────┼────────────────────────────────────────────────────────────────────┤
-# │ High       │ 64         │ CVE-2026-89637, CVE-2026-99317, CVE-2026-99302, CVE-2026-98115     │
-# │            │            │ CVE-2026-99282, CVE-2026-43379, CVE-2026-80725, CVE-2026-98341     │
-# │            │            │ CVE-2024-35948, CVE-2025-40025, CVE-2026-98332, CVE-2026-64078     │
-# │            │            │ CVE-2024-58100, CVE-2026-99292, CVE-2022-50240, CVE-2026-99270     │
-# │            │            │ CVE-2026-90317, CVE-2026-31692, CVE-2026-98364, CVE-2026-72198     │
-# │            │            │ CVE-2026-98589, CVE-2026-99311, CVE-2025-40344, CVE-2026-99288     │
-# │            │            │ CVE-2026-98333, CVE-2026-99304, CVE-2026-31536, CVE-2026-99284     │
-# │            │            │ CVE-2026-90380, CVE-2026-98599, CVE-2026-68103, CVE-2026-90237     │
-# │            │            │ CVE-2026-99295, CVE-2026-99275, CVE-2026-64052, CVE-2026-99272     │
-# │            │            │ CVE-2026-99274, CVE-2026-99260, CVE-2024-56591, CVE-2026-99239     │
-# │            │            │ CVE-2025-40190, CVE-2026-99109, CVE-2026-89675, CVE-2024-46742     │
-# │            │            │ CVE-2026-80721, CVE-2026-99312, CVE-2026-98570, CVE-2026-98813     │
-# │            │            │ CVE-2026-100081, CVE-2026-98803, CVE-2026-98800, CVE-2025-37776    │
-# │            │            │ CVE-2025-71202, CVE-2026-68152, CVE-2026-63819, CVE-2026-68257     │
-# │            │            │ CVE-2026-23265, CVE-2026-93154, CVE-2026-74534, CVE-2024-44964     │
-# │            │            │ CVE-2026-98799, CVE-2026-98439, CVE-2026-74578, CVE-2026-98652     │
-# └────────────┴────────────┴────────────────────────────────────────────────────────────────────┘
+# instruction #38: apt-get update && apt-get -y install wget curl git unzip gnupg locales && locale
+# ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────┐
+# │ Severity   │ Count      │ CVEs                                                              │
+# ├────────────┼────────────┼───────────────────────────────────────────────────────────────────┤
+# │ Critical   │ 13         │ CVE-2026-99344, CVE-2026-99441, CVE-2026-99310, CVE-2026-99362    │
+# │            │            │ CVE-2026-99366, CVE-2026-99590, CVE-2026-99676, CVE-2026-99540    │
+# │            │            │ CVE-2026-99343, CVE-2026-99355, CVE-2026-99287, CVE-2026-99460    │
+# │            │            │ CVE-2026-99306                                                    │
+# ├────────────┼────────────┼───────────────────────────────────────────────────────────────────┤
+# │ High       │ 92         │ CVE-2026-99345, CVE-2025-40190, CVE-2026-99468, CVE-2026-99352    │
+# │            │            │ CVE-2026-99599, CVE-2026-99473, CVE-2026-99583, CVE-2026-99380    │
+# │            │            │ CVE-2026-99260, CVE-2026-90317, CVE-2026-99357, CVE-2026-99356    │
+# │            │            │ CVE-2026-99477, CVE-2026-99489, CVE-2026-99239, CVE-2026-99274    │
+# │            │            │ CVE-2026-99361, CVE-2026-99386, CVE-2026-99395, CVE-2026-99369    │
+# │            │            │ CVE-2026-99275, CVE-2026-64052, CVE-2026-99295, CVE-2026-90237    │
+# │            │            │ CVE-2026-99396, CVE-2026-99284, CVE-2026-99389, CVE-2026-99388    │
+# │            │            │ CVE-2026-99272, CVE-2026-99270, CVE-2026-99377, CVE-2026-99384    │
+# │            │            │ CVE-2026-99383, CVE-2026-99484, CVE-2026-99292, CVE-2026-43379    │
+# │            │            │ CVE-2022-50240, CVE-2026-99448, CVE-2025-40344, CVE-2026-99690    │
+# │            │            │ CVE-2026-99312, CVE-2026-99554, CVE-2026-99678, CVE-2026-98589    │
+# │            │            │ CVE-2026-99672, CVE-2026-99792, CVE-2026-99311, CVE-2026-99282    │
+# │            │            │ CVE-2024-56591, CVE-2024-58100, CVE-2026-68103, CVE-2026-31692    │
+# │            │            │ CVE-2026-99109, CVE-2026-99288, CVE-2026-99350, CVE-2026-99577    │
+# │            │            │ CVE-2026-99697, CVE-2026-99575, CVE-2026-99582, CVE-2026-90380    │
+# │            │            │ CVE-2026-99304, CVE-2026-99425, CVE-2026-31536, CVE-2026-98332    │
+# │            │            │ CVE-2026-99429, CVE-2026-99549, CVE-2026-99773, CVE-2026-98570    │
+# │            │            │ CVE-2026-99762, CVE-2026-99761, CVE-2026-99526, CVE-2026-99528    │
+# │            │            │ CVE-2026-99753, CVE-2026-99510, CVE-2026-99754, CVE-2024-35948    │
+# │            │            │ CVE-2026-99744, CVE-2026-99677, CVE-2026-98341, CVE-2026-99565    │
+# │            │            │ CVE-2026-98333, CVE-2026-99302, CVE-2026-99794, CVE-2026-99535    │
+# │            │            │ CVE-2026-99531, CVE-2026-99657, CVE-2026-99539, CVE-2026-99760    │
+# │            │            │ CVE-2026-98439, CVE-2026-99758, CVE-2026-98890, CVE-2026-98420    │
+# └────────────┴────────────┴───────────────────────────────────────────────────────────────────┘
 
 
 ##### Install Conda
@@ -548,40 +536,37 @@ RUN apt-get update && \
 #RUN R -e "install.packages(c('devtools', 'packrat'), repos='https://cloud.r-project.org/')"
 
 
-#### Install Cabal
+#### Install GHC and Cabal
 #RUN apt-get update &&\
 #	apt-get install -y build-essential curl libffi-dev libffi8ubuntu1 libgmp-dev libgmp10 libncurses-dev && \
 #	apt-get clean && \
 #	rm -rf /var/lib/apt/lists/* && \
 #	rm -rf /tmp/*
 #
-#RUN su -p ${USER_NAME} -c "curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh && \
-#	source /home/wss-scanner/.ghcup/env && \
-#	echo "source /home/wss-scanner/.ghcup/env" >> /home/wss-scanner/.bashrc && \
-#	ghcup install cabal ${CABAL_VERSION} &&\
-#	cabal update" && \
-#   chgrp -R 0 ${USER_HOME}/.cabal ${USER_HOME}/.ghcup && \
-#   chmod -R g=u ${USER_HOME}/.cabal ${USER_HOME}/.ghcup
+# renovate: datasource=docker packageName=haskell
+#ARG GHC_VERSION=9.14.1
+#RUN install-tool ghc
+#
+# Cabal 3.2 has no static linux-deb10 build that install-tool could use
+# renovate: datasource=github-releases packageName=haskell/cabal versioning=docker
+#ARG CABAL_VERSION=3.16.1.0
+#RUN install-tool cabal
 
 #### Install Mono
-#RUN apt-get update && \
-#    apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF && \
-#    apt-get install -y --no-install-recommends apt-transport-https ca-certificates && \
-#    echo "deb https://download.mono-project.com/repo/ubuntu bionic main" | tee /etc/apt/sources.list.d/mono-official-stable.list && \
-#    apt-get update && \
-#    apt-get install -y mono-devel && \
-#    apt-get clean && \
-#    rm -rf /var/lib/apt/lists/* && \
-#    rm -rf /tmp/*
+# renovate: datasource=github-releases packageName=containerbase/mono-prebuild
+#ARG MONO_VERSION=6.14.1
+#RUN install-tool mono
 #
-#### Install Nuget CLI
-#RUN apt-get update && \
-# #    apt-get install nuget
+#### Install NuGet CLI (nuget.exe run via mono)
+# Must be >= 6.8: nuget.exe 6.4-6.7 crashes on a dangling ~/.local (SCA-8042)
+# renovate: datasource=nuget packageName=NuGet.CommandLine
+#ARG NUGET_VERSION=7.9.0
+#RUN install-tool nuget
 
 ## Install Paket
-#ENV PAKET_HOME=${USER_HOME}/.dotnet/tools
-#ENV PATH="${PATH}:${PAKET_HOME}"
-#RUN dotnet tool install Paket --version 7.2.1 --tool-path ${PAKET_HOME}
+# renovate: datasource=nuget packageName=Paket
+#ARG PAKET_VERSION=7.2.1
+#RUN install-tool paket
 
 ## Install Bazel
 # renovate: datasource=github-releases packageName=bazelbuild/bazelisk
@@ -596,7 +581,7 @@ RUN apt-get update && \
 
 # Install Swift (including SPM)
 # renovate: datasource=docker versioning=docker
-#ARG SWIFT_VERSION=6.4.1
+#ARG SWIFT_VERSION=6.4.2
 #RUN install-tool swift
 
 # delete the partially populated directory /tmp/containerbase and recreate one with full content instead
