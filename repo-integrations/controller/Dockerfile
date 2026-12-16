@@ -2,7 +2,7 @@
 ARG BASE_IMAGE=ubuntu:24.04
 
 # Eclipse Temurin JRE for Java runtime
-FROM eclipse-temurin:17.0.19_10-jre-noble AS java
+FROM eclipse-temurin:17.0.21.1_2-jre-noble AS java
 
 FROM ${BASE_IMAGE} as base
 
