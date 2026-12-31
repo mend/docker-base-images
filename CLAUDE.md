@@ -44,10 +44,11 @@ The repository uses a custom modification system to customize Dockerfiles:
 
 **Configuration Files** (`config/*-modifications.txt`):
 - Format: `ACTION:PATTERN:REPLACEMENT`
+- All pattern matching is **case-insensitive**
 - Actions:
   - `COMMENT`: Comment out single lines matching pattern
   - `COMMENT_PAIR`: Comment out a matched line and the immediately following non-empty line, only when both match their respective patterns (format: `COMMENT_PAIR:pattern1:pattern2`). Use for `ARG + RUN` version pairs.
-  - `COMMENT_BLOCK`: Comment out entire multi-line RUN blocks (searches for pattern in comments or RUN commands)
+  - `COMMENT_BLOCK`: Comment out entire multi-line RUN blocks (searches for pattern in comments or RUN commands). **Important**: the RUN block must be in the same contiguous block as the matched comment — no blank lines in between. If there is a blank line, use separate `COMMENT` or `COMMENT_PAIR` rules instead.
   - `REMOVE`: Delete lines matching pattern
   - `REPLACE`: Replace entire line with new content
   - `ADD_AFTER`: Insert line after matching pattern
@@ -57,7 +58,6 @@ The repository uses a custom modification system to customize Dockerfiles:
 ```
 COMMENT_BLOCK:Install Mono
 COMMENT_BLOCK:Install Nuget CLI
-COMMENT:apt-get install.*nuget
 ```
 
 ### Tool Installation Pattern

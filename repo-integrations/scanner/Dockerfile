@@ -45,7 +45,7 @@ RUN install-tool node
 # └────────────┴────────────┴───────────────────────────────────────────────────────────────────┘
 
 # renovate: datasource=npm versioning=npm
-ARG NPM_VERSION=11.21.2
+ARG NPM_VERSION=11.21.3
 RUN install-tool npm
 # ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                              │
@@ -61,7 +61,7 @@ RUN install-tool yarn
 
 # renovate: datasource=npm
 # ARG BOWER_VERSION=1.8.14
-RUN install-npm bower
+# RUN install-npm bower
 # ┌────────────┬────────────┬─────────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                                │
 # ├────────────┼────────────┼─────────────────────────────────────────────────────────────────────┤
@@ -83,11 +83,11 @@ RUN install-npm bower
 # └────────────┴────────────┴─────────────────────────────────────────────────────────────────────┘
 
 # renovate: datasource=npm
-#ARG PNPM_VERSION=10.34.9
+#ARG PNPM_VERSION=10.34.10
 #RUN install-tool pnpm
 
 # renovate: datasource=npm
-#ARG BUN_VERSION=1.4.4
+#ARG BUN_VERSION=1.4.5
 #RUN install-tool bun
 
 ### provide permissions
@@ -104,7 +104,7 @@ RUN install-npm bower
 # └────────────┴────────────┴───────────────────────────────────────────────────────────────────┘
 
 # renovate: datasource=java-version packageName=java-jre
-ARG JAVA_VERSION=8.0.512+9
+ARG JAVA_VERSION=8.0.514+1
 RUN install-tool java
 
 # renovate: datasource=java-version packageName=java-jre
@@ -142,7 +142,7 @@ RUN yes | sdkmanager --licenses && \
 USER 0
 
 # renovate: datasource=gradle-version packageName=gradle versioning=gradle
-ARG GRADLE_VERSION=9.9.1
+ARG GRADLE_VERSION=9.9.3
 RUN install-tool gradle
 # ┌────────────┬────────────┬────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                               │
@@ -153,7 +153,7 @@ RUN install-tool gradle
 ### !!! PAY ATTENTION! The version that should be the default, must be installed last !!! ###
 # gradle_default
 # renovate: datasource=gradle-version packageName=gradle versioning=gradle
-ARG GRADLE_VERSION=8.14.7
+ARG GRADLE_VERSION=8.14.8
 RUN install-tool gradle
 # ┌────────────┬────────────┬────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                               │
@@ -182,7 +182,7 @@ RUN install-tool gradle
 #RUN chgrp -R 0 /go && chmod -R g=u /go
 
 # renovate: datasource=maven packageName=org.apache.maven:maven
-ARG MAVEN_VERSION=3.9.16
+ARG MAVEN_VERSION=3.10.3
 RUN install-tool maven
 # ┌────────────┬────────────┬────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                               │
@@ -195,7 +195,7 @@ RUN install-tool maven
 # RUN install-tool scala
 
 # renovate: datasource=github-releases packageName=sbt/sbt
-# ARG SBT_VERSION=1.13.1
+# ARG SBT_VERSION=1.13.2
 # RUN install-tool sbt
 
 # renovate: datasource=github-releases packageName=containerbase/python-prebuild
@@ -260,7 +260,7 @@ ARG PYTHON_VERSION=3.10.22
 RUN install-tool python
 
 # renovate: datasource=pypi ; Must be installed after python and before python version 3.7.17
-# ARG CHECKOV_VERSION=3.4.5
+# ARG CHECKOV_VERSION=3.4.15
 # RUN install-tool checkov
 # Prevent scanned repos from injecting their own .checkov.yaml config (CVE: config injection via external-checks-dir/git)
 # RUN mkdir -p /etc/checkov \
@@ -268,11 +268,11 @@ RUN install-tool python
 #     && chmod 644 /etc/checkov/config.yaml
 
 # renovate: datasource=github-releases packageName=containerbase/php-prebuild
-# #ARG PHP_VERSION=8.5.12
+# #ARG PHP_VERSION=8.6.1
 # #RUN install-tool php
 
 # renovate: datasource=github-releases packageName=containerbase/composer-prebuild
-# #ARG COMPOSER_VERSION=2.11.2
+# #ARG COMPOSER_VERSION=2.11.3
 # #RUN install-tool composer
 
 # These are needed to get earlier dotnet versions to install in Ubuntu 24.04
@@ -325,7 +325,7 @@ RUN install-tool dotnet
 RUN echo '{ "sdk": { "version": "${DOTNET_VERSION}" } }' > ${USER_HOME}/global.json
 
 # renovate: datasource=docker versioning=docker
-#ARG RUST_VERSION=1.100.0
+#ARG RUST_VERSION=1.100.1
 #RUN install-tool rust
 
 # pipenv is installed as root, like the other pip tools (checkov, uv, poetry). Since virtualenv 21.15.12
@@ -344,11 +344,11 @@ RUN install-tool pipenv
 
 
 # renovate: datasource=pypi
-#ARG UV_VERSION=0.13.8
+#ARG UV_VERSION=0.13.13
 #RUN install-tool uv
 
 # renovate: datasource=pypi
-ARG POETRY_VERSION=2.5.1
+ARG POETRY_VERSION=2.5.2
 RUN install-tool poetry
 
 ### !!! PAY ATTENTION! The version that should be the default, must be installed last !!! ###
@@ -360,18 +360,18 @@ RUN install-tool poetry
 #ENV GEM_HOME=/tmp/containerbase/cache/.ruby
 #ENV GEM_PATH="${GEM_HOME}"
 # renovate: datasource=github-releases packageName=containerbase/ruby-prebuild versioning=ruby)
-#ARG RUBY_VERSION=4.0.9
+#ARG RUBY_VERSION=4.0.10
 #RUN install-tool ruby && \
 #    gem install rubygems-update -v 3.3.0 && \
 #    gem update --system
 #ENV PATH="${GEM_HOME}/bin:${PATH}"
 
 # renovate: datasource=rubygems versioning=ruby
-#ARG BUNDLER_VERSION=4.0.24
+#ARG BUNDLER_VERSION=4.1.1
 #RUN install-tool bundler
 
 # renovate: datasource=pypi
-#ARG CONAN_VERSION=2.34.0
+#ARG CONAN_VERSION=2.35.0
 #RUN install-tool conan
 
 # #RUN install-tool erlang 28.4.2.0
@@ -397,7 +397,7 @@ RUN install-tool poetry
 # USER 0
 
 # renovate: datasource=github-releases packageName=helm/helm
-# #ARG HELM_VERSION=4.3.2
+# #ARG HELM_VERSION=4.3.3
 # #RUN install-tool helm
 
 # Fix for npm engine-strict
@@ -462,7 +462,6 @@ RUN apt-get update && \
 #	rm -rf /var/lib/apt/lists/* && \
 #	rm -rf /tmp/*
 
-
 #### Install R and Packrat
 # Set environment variables to avoid interactive prompts
 #ENV DEBIAN_FRONTEND=noninteractive
@@ -523,14 +522,12 @@ RUN apt-get update && \
 #ARG NUGET_VERSION=7.9.0
 #RUN install-tool nuget
 
-## Install Paket
-# renovate: datasource=nuget packageName=Paket
 #ARG PAKET_VERSION=7.2.1
 #RUN install-tool paket
 
 ## Install Bazel
 # renovate: datasource=github-releases packageName=bazelbuild/bazelisk
-# #ARG BAZELISK_VERSION=v1.30.0
+# #ARG BAZELISK_VERSION=v1.31.0
 # #RUN install-tool bazelisk
 
 # Pre-download Bazel 6.1.1 to cache it in the image
@@ -541,11 +538,11 @@ RUN apt-get update && \
 
 # Install Swift (including SPM)
 # renovate: datasource=docker versioning=docker
-#ARG SWIFT_VERSION=6.4.2
+#ARG SWIFT_VERSION=6.4.4
 #RUN install-tool swift
 
 # delete the partially populated directory /tmp/containerbase and recreate one with full content instead
-# RUN rm -rf /tmp/* && containerbase-cli init tool all
+RUN rm -rf /tmp/* && containerbase-cli init tool all
 # ┌────────────┬────────────┬───────────────────────────────────────────────────────────────────┐
 # │ Severity   │ Count      │ CVEs                                                              │
 # ├────────────┼────────────┼───────────────────────────────────────────────────────────────────┤
